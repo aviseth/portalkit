@@ -25,9 +25,9 @@ Requires Python 3.10+.
 ```python
 import portalkit as pk
 
-df = pk.load("chicago/311", limit=5000)          # a known dataset, by name
+df = pk.load("chicago/311", limit=5000)  # a known dataset, by name
 
-portal = pk.open("https://data.sfgov.org")       # or any portal URL
+portal = pk.open("https://data.sfgov.org")  # or any portal URL
 portal.search("evictions")
 gdf = portal.dataset("6z8x-wfk4").to_geopandas(where="file_date > '2026-01-01'")
 ```
