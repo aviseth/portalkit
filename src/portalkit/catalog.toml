@@ -1,0 +1,71 @@
+# Well-known datasets, so the first line someone writes works.
+#
+# Every entry here has been fetched at least once. If one breaks, open an issue;
+# portals do retire dataset ids. To add your city, send a pull request with the
+# portal URL, the dataset id, and a short title.
+
+[dataset."nyc/311"]
+portal = "https://data.cityofnewyork.us"
+dataset = "erm2-nwe9"
+title = "311 Service Requests"
+kind = "socrata"
+
+[dataset."nyc/collisions"]
+portal = "https://data.cityofnewyork.us"
+dataset = "h9gi-nx95"
+title = "Motor Vehicle Collisions, crashes"
+kind = "socrata"
+
+[dataset."nyc/restaurant-inspections"]
+portal = "https://data.cityofnewyork.us"
+dataset = "43nn-pn8j"
+title = "Restaurant inspection results"
+kind = "socrata"
+
+[dataset."chicago/311"]
+portal = "https://data.cityofchicago.org"
+dataset = "v6vf-nfxy"
+title = "311 Service Requests"
+kind = "socrata"
+
+[dataset."chicago/crimes"]
+portal = "https://data.cityofchicago.org"
+dataset = "ijzp-q8t2"
+title = "Crimes, 2001 to present"
+kind = "socrata"
+
+[dataset."chicago/building-permits"]
+portal = "https://data.cityofchicago.org"
+dataset = "ydr8-5enu"
+title = "Building permits"
+kind = "socrata"
+
+[dataset."sf/311"]
+portal = "https://data.sfgov.org"
+dataset = "vw6y-z8j6"
+title = "311 cases"
+kind = "socrata"
+
+[dataset."sf/business-registrations"]
+portal = "https://data.sfgov.org"
+dataset = "g8m3-pdis"
+title = "Registered business locations"
+kind = "socrata"
+
+[dataset."seattle/fire-911"]
+portal = "https://data.seattle.gov"
+dataset = "kzjm-xkqj"
+title = "Fire 911 calls"
+kind = "socrata"
+
+[dataset."la/crime"]
+portal = "https://data.lacity.org"
+dataset = "2nrs-mtv8"
+title = "Crime data, 2020 to present"
+kind = "socrata"
+
+[dataset."austin/311"]
+portal = "https://data.austintexas.gov"
+dataset = "xwdj-i9he"
+title = "311 unified data"
+kind = "socrata"

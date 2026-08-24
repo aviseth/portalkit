@@ -1,0 +1,18 @@
+name: live
+
+# Real portals, on a schedule. Allowed to fail: a dataset id retiring is a
+# catalog problem, not a broken build, and it should not block a pull request.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  portals:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run pytest -m live -q --no-header -rf
