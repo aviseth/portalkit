@@ -33,9 +33,8 @@ def test_socrata_types_and_geometry() -> None:
 
 
 def test_socrata_aggregates_do_not_trip_over_the_default_sort() -> None:
-    frame = pk.open("https://data.cityofchicago.org", kind="socrata").dataset("v6vf-nfxy").to_pandas(
-        select="count(sr_number) as n", cache=False
-    )
+    portal = pk.open("https://data.cityofchicago.org", kind="socrata")
+    frame = portal.dataset("v6vf-nfxy").to_pandas(select="count(sr_number) as n", cache=False)
     assert int(frame.iloc[0, 0]) > 1_000_000
 
 
