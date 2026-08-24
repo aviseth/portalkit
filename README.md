@@ -3,7 +3,7 @@
 One Python API for the four pieces of software that nearly every government open data portal
 runs on: Socrata, CKAN, ArcGIS and OpenDataSoft. Point it at a URL, get a DataFrame back.
 
-```
+```shell
 pip install portalkit          # add [geo] if you want geometry
 ```
 
@@ -71,7 +71,7 @@ centimetres and roughly halves the size of a polygon response.
 
 ## Command line
 
-```
+```text
 $ portalkit catalog chicago
 reference                 dataset                  portal
 ------------------------  -----------------------  ------------------------------
