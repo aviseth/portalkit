@@ -140,3 +140,18 @@ def test_a_real_shape_beats_the_point_that_summarises_it(portal, tmp_path):
     gdf = build(portal, tmp_path).dataset("abcd-1234").to_geopandas()
     assert gdf.geometry.name == "geo_shape"
     assert gdf.geometry.iloc[0].geom_type == "LineString"
+
+
+def test_a_zero_limit_costs_the_portal_nothing(portal, tmp_path):
+    wire(portal)
+    dataset = build(portal, tmp_path, enabled=False).dataset("abcd-1234")
+    assert dataset.info.fields
+    calls = len(portal.requests)
+    assert dataset.to_pandas(limit=0).empty
+    assert len(portal.requests) == calls
+
+
+def test_a_negative_limit_is_rejected(portal, tmp_path):
+    wire(portal)
+    with pytest.raises(ValueError, match="cannot be negative"):
+        build(portal, tmp_path, enabled=False).dataset("abcd-1234").to_pandas(limit=-1)

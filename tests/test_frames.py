@@ -112,3 +112,29 @@ def test_dtype_of():
     fields = (Field("a", "point"), Field("b", "geo_shape"))
     assert frames.dtype_of(fields, "b") == "geo_shape"
     assert frames.dtype_of(fields, "missing") == ""
+
+
+def test_esri_multipart_rings_keep_every_part():
+    """A county split by water has two exteriors, not one exterior and a hole."""
+    # Both wound clockwise, which is how Esri marks an exterior.
+    left = [[0, 0], [0, 2], [2, 2], [2, 0], [0, 0]]
+    right = [[5, 0], [5, 2], [7, 2], [7, 0], [5, 0]]
+    shape = frames.to_shapely({"rings": [left, right]})
+    assert shape.geom_type == "MultiPolygon"
+    assert shape.area == pytest.approx(8)
+
+
+def test_esri_holes_are_assigned_to_the_shell_that_contains_them():
+    outer = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]  # clockwise: an exterior
+    hole = [[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]  # counter-clockwise: a hole
+    far = [[20, 0], [20, 4], [24, 4], [24, 0], [20, 0]]  # a second exterior
+    shape = frames.to_shapely({"rings": [outer, hole, far]})
+    assert shape.geom_type == "MultiPolygon"
+    assert shape.area == pytest.approx(100 - 4 + 16)
+
+
+def test_rings_all_wound_the_same_way_are_all_kept():
+    a = [[0, 0], [0, 1], [1, 1], [0, 0]]
+    b = [[5, 5], [5, 6], [6, 6], [5, 5]]
+    shape = frames.to_shapely({"rings": [a, b]})
+    assert shape.area == pytest.approx(1.0)

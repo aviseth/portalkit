@@ -82,6 +82,11 @@ class OpenDataSoftPortal(Portal):
     def _export(self, dataset_id: str, query: Query) -> Iterator[list[dict[str, Any]]]:
         """Everything, in one request, from the endpoint with no offset ceiling."""
         params: dict[str, Any] = {}
+        if query.limit is not None:
+            # The export endpoint defaults to everything. Without this a request
+            # for 20000 rows of a ten million row dataset downloads all of it and
+            # then throws almost all of it away.
+            params["limit"] = query.limit
         if query.where:
             params["where"] = query.where
         if query.select:

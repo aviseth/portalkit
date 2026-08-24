@@ -159,13 +159,22 @@ class ArcGISPortal(Portal):
             params["resultOffset"] = offset
             payload, size = self._fetch(layer, params, size)
             features = payload.get("features", [])
+            more = bool(payload.get("exceededTransferLimit"))
             if not features:
+                # A flagged empty page means the server has more but could not
+                # build this one. Step past it rather than asking again forever.
+                if more:
+                    offset += size
+                    continue
                 return
             yield features
             # Advance by what came back, not by what was asked for: the page size
             # shrinks when a server cannot build a response that large.
             offset += len(features)
-            if len(features) < size:
+            # A short page is only the end of the data when the server has not
+            # told us otherwise. Trusting the length alone truncates downloads,
+            # which is the exact bug this backend exists to avoid.
+            if not more and len(features) < size:
                 return
 
     def _pages_by_id(

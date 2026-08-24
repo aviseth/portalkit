@@ -84,3 +84,29 @@ def test_a_trailing_slash_does_not_change_the_portal_url(portal):
     portal.route("/api/catalog/v1", {"results": []})
     built = detect.connect("https://data.test/", client=portal.client())
     assert built.url == "https://data.test"
+
+
+def test_a_client_connect_opened_itself_is_closed_when_detection_fails(monkeypatch, portal):
+    created = []
+
+    class Recording(detect.Client):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, transport=portal.transport(), **kwargs)
+            created.append(self)
+            self.closed = False
+
+        def close(self):
+            self.closed = True
+            super().close()
+
+    monkeypatch.setattr(detect, "Client", Recording)
+    with pytest.raises(PortalDetectionError):
+        detect.connect("https://data.test")
+    assert created and created[0].closed
+
+
+def test_a_caller_provided_client_is_left_open(portal):
+    client = portal.client()
+    with pytest.raises(PortalDetectionError):
+        detect.connect("https://data.test", client=client)
+    assert not client._client.is_closed

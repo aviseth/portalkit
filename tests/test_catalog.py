@@ -58,3 +58,34 @@ def test_a_local_catalog_file_is_merged_in(tmp_path, monkeypatch):
     catalog.refresh()
     assert catalog.resolve("home/bins").dataset == "abcd-1234"
     assert "nyc/311" in catalog.entries()
+
+
+def test_an_explicit_kind_overrides_the_catalog_entry(monkeypatch):
+    """pk.load(ref, kind=...) used to raise TypeError on the duplicate keyword."""
+    import portalkit as pk
+
+    seen = {}
+
+    def fake_open(url, **kwargs):
+        seen.update(url=url, **kwargs)
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(pk, "open", fake_open)
+    with pytest.raises(RuntimeError):
+        pk.dataset("nyc/311", kind="ckan")
+    assert seen["kind"] == "ckan"
+
+
+def test_the_catalog_kind_is_used_by_default(monkeypatch):
+    import portalkit as pk
+
+    seen = {}
+
+    def fake_open(url, **kwargs):
+        seen.update(url=url, **kwargs)
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(pk, "open", fake_open)
+    with pytest.raises(RuntimeError):
+        pk.dataset("nyc/311")
+    assert seen["kind"] == "socrata"

@@ -93,3 +93,12 @@ def test_sends_a_user_agent():
 
     Client(transport=httpx.MockTransport(handler)).get("https://example.test/x")
     assert "portalkit" in seen["user-agent"]
+
+
+def test_retry_after_accepts_an_http_date():
+    from portalkit.http import _retry_after_seconds
+
+    assert _retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT") is not None
+    assert _retry_after_seconds("12") == 12.0
+    assert _retry_after_seconds("not a date") is None
+    assert _retry_after_seconds(None) is None

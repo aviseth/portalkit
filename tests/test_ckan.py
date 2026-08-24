@@ -145,3 +145,10 @@ def test_search_marks_which_packages_are_queryable(portal, tmp_path):
     assert found[0].id == "311-service-requests:res-1"
     assert found[0].extra["queryable"] is True
     assert found[1].extra["queryable"] is False
+
+
+def test_a_sort_direction_is_not_swallowed_by_the_quoting(portal, tmp_path):
+    portal.route(f"{ACTION}/datastore_search_sql", datastore([{"_id": 1}]))
+    build(portal, tmp_path).rows("pkg:res-1", Query(where="value > 1", order="created_at DESC"))
+    sql = portal.params_for(f"{ACTION}/datastore_search_sql")[0]["sql"]
+    assert 'ORDER BY "created_at" DESC' in sql

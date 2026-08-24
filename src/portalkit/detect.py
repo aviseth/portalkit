@@ -56,12 +56,18 @@ def connect(
 ) -> Portal:
     """Build the right :class:`~portalkit.backends.base.Portal` for ``url``."""
     shared = client or Client()
-    name = kind or identify(url, client=shared)
-    backend = BY_NAME.get(name)
-    if backend is None:
-        raise PortalDetectionError(
-            f"unknown portal kind {name!r}; expected one of {', '.join(sorted(BY_NAME))}"
-        )
+    try:
+        name = kind or identify(url, client=shared)
+        backend = BY_NAME.get(name)
+        if backend is None:
+            raise PortalDetectionError(
+                f"unknown portal kind {name!r}; expected one of {', '.join(sorted(BY_NAME))}"
+            )
+    except Exception:
+        # Only close what we opened. A caller-provided client is theirs to manage.
+        if client is None:
+            shared.close()
+        raise
     return backend(
         url,
         client=shared,

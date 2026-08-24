@@ -149,14 +149,7 @@ def esri_to_shapely(value: dict[str, Any]) -> Any:
                 return None
             return geometry.Point(value["x"], value["y"])
         if "rings" in value:
-            rings = value["rings"]
-            if not rings:
-                return None
-            # Esri puts the exterior first and holes after, all in one list, with
-            # holes wound the opposite way. Shapely wants them separated.
-            exterior, holes = rings[0], [r for r in rings[1:] if len(r) >= 4]
-            polygon = geometry.Polygon(exterior, holes)
-            return polygon if polygon.is_valid else polygon.buffer(0)
+            return _rings_to_polygon(value["rings"], geometry)
         if "paths" in value:
             paths = value["paths"]
             if not paths:
@@ -170,6 +163,40 @@ def esri_to_shapely(value: dict[str, Any]) -> Any:
     except (TypeError, ValueError, IndexError):
         return None
     return None
+
+
+def _rings_to_polygon(rings: list[Any], geometry: Any) -> Any:
+    """Turn Esri rings into a Polygon or MultiPolygon.
+
+    Esri packs every ring of a feature into one flat list and distinguishes them
+    by winding: exteriors run clockwise, holes counter-clockwise. A single
+    feature can have several exteriors (an island chain, a county split by
+    water), so treating everything after the first ring as a hole in the first
+    polygon quietly deletes the other parts.
+    """
+    usable = [ring for ring in rings if ring and len(ring) >= 4]
+    if not usable:
+        return None
+
+    shells: list[Any] = []
+    holes: list[Any] = []
+    for ring in usable:
+        (holes if geometry.LinearRing(ring).is_ccw else shells).append(ring)
+    if not shells:
+        # Every ring wound the same way, so there is nothing to interpret as a
+        # hole. Take them all as exteriors rather than dropping them.
+        shells, holes = usable, []
+
+    parts = []
+    for shell in shells:
+        polygon = geometry.Polygon(shell)
+        inner = [h for h in holes if polygon.contains(geometry.Polygon(h))]
+        part = geometry.Polygon(shell, inner)
+        parts.append(part if part.is_valid else part.buffer(0))
+
+    if len(parts) == 1:
+        return parts[0]
+    return geometry.MultiPolygon([p for p in parts if not p.is_empty])
 
 
 def to_geoframe(

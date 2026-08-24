@@ -104,6 +104,12 @@ class Portal(ABC):
         self, dataset_id: str, query: Query, *, progress: Progress | None = None
     ) -> list[dict[str, Any]]:
         """All rows for a query, respecting ``query.limit``."""
+        if query.limit is not None:
+            if query.limit < 0:
+                raise ValueError(f"limit cannot be negative, got {query.limit}")
+            if query.limit == 0:
+                # Asking for nothing should not cost the portal a request.
+                return []
         collected: list[dict[str, Any]] = []
         for page in self.pages(dataset_id, query):
             if not page:

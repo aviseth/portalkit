@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import random
 import time
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -20,6 +21,24 @@ USER_AGENT = "portalkit/0.1.0 (+https://github.com/aviseth/portalkit)"
 RETRY_STATUSES = frozenset({408, 425, 429, 500, 502, 503, 504})
 DEFAULT_TIMEOUT = 60.0
 MAX_ATTEMPTS = 4
+
+
+def _retry_after_seconds(value: str | None) -> float | None:
+    """Read a ``Retry-After`` header, which may be seconds or an HTTP date."""
+    if not value:
+        return None
+    try:
+        return max(0.0, float(value))
+    except ValueError:
+        pass
+    from email.utils import parsedate_to_datetime
+
+    try:
+        when = parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return None
+    now = datetime.now(when.tzinfo) if when.tzinfo else datetime.now()
+    return max(0.0, (when - now).total_seconds())
 
 
 class Client:
@@ -83,12 +102,10 @@ class Client:
             ) from error
 
     def _back_off(self, attempt: int, retry_after: str | None = None) -> None:
-        if retry_after:
-            try:
-                self._sleep(min(float(retry_after), 60.0))
-                return
-            except ValueError:
-                pass
+        wait = _retry_after_seconds(retry_after)
+        if wait is not None:
+            self._sleep(min(wait, 60.0))
+            return
         # Full jitter. Several notebooks hitting the same portal at once should
         # not all come back at the same moment.
         self._sleep(random.uniform(0, min(2**attempt * 0.5, 8.0)))

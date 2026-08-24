@@ -110,7 +110,7 @@ class CKANPortal(Portal):
         while True:
             sql = (
                 f'SELECT {columns} FROM "{resource_id}" WHERE {query.where} '
-                f'ORDER BY "{order}" LIMIT {page_size} OFFSET {offset}'
+                f"ORDER BY {_order_clause(order)} LIMIT {page_size} OFFSET {offset}"
             )
             payload = self._action("datastore_search_sql", {"sql": sql})
             records = _clean(payload.get("records", []))
@@ -180,6 +180,14 @@ class CKANPortal(Portal):
             raise PortalHTTPError(f"{action} failed on {self.url}: {payload}")
         result = payload.get("result", {})
         return result if isinstance(result, dict) else {"records": result}
+
+
+def _order_clause(order: str) -> str:
+    """Quote the column but not the direction, so `created_at DESC` stays valid SQL."""
+    parts = order.strip().rsplit(" ", 1)
+    if len(parts) == 2 and parts[1].upper() in {"ASC", "DESC"}:
+        return f'"{parts[0].strip()}" {parts[1].upper()}'
+    return f'"{order.strip()}"'
 
 
 def _clean(records: list[dict[str, Any]]) -> list[dict[str, Any]]:

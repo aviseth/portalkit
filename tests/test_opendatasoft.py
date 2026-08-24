@@ -115,3 +115,16 @@ def test_search_uses_the_odsql_search_function(portal, tmp_path):
     found = build(portal, tmp_path).search("velib")
     assert found[0].id == "velib"
     assert portal.params_for(CATALOG)[0]["where"] == 'search(*, "velib")'
+
+
+def test_the_export_endpoint_is_told_the_limit(portal, tmp_path):
+    """Otherwise a request for 20000 rows downloads the whole dataset first."""
+    portal.route(EXPORT, [{"station": f"S{i}"} for i in range(50)])
+    build(portal, tmp_path).rows("velib", Query(limit=OFFSET_CAP + 1000))
+    assert int(portal.params_for(EXPORT)[0]["limit"]) == OFFSET_CAP + 1000
+
+
+def test_an_unbounded_export_sends_no_limit(portal, tmp_path):
+    portal.route(EXPORT, [{"station": "S1"}])
+    build(portal, tmp_path).rows("velib", Query())
+    assert "limit" not in portal.params_for(EXPORT)[0]

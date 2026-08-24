@@ -180,3 +180,43 @@ def test_a_service_url_gets_the_layer_appended(portal, tmp_path):
 
 def test_minimum_page_size_is_respected():
     assert MIN_ROWS_PER_REQUEST >= 1
+
+
+def test_a_short_page_is_not_the_end_when_the_server_says_otherwise(portal, tmp_path):
+    """The truncation bug in miniature: fewer rows than asked for, but more to come."""
+    portal.route(LAYER, DEFINITION)
+    pages = [
+        {**features(3), "exceededTransferLimit": True},
+        {**features(3, 3), "exceededTransferLimit": True},
+        {**features(2, 6), "exceededTransferLimit": False},
+    ]
+    calls = []
+
+    def handler(request):
+        if "returnCountOnly" in request.url.params:
+            return {"count": 8}
+        calls.append(request)
+        return pages[min(len(calls) - 1, len(pages) - 1)]
+
+    portal.route(f"{LAYER}/query", handler)
+    collected = build(portal, tmp_path).rows("0", Query())
+    assert len(collected) == 8
+
+
+def test_a_flagged_empty_page_advances_instead_of_looping(portal, tmp_path):
+    portal.route(LAYER, DEFINITION)
+    seen = []
+
+    def handler(request):
+        if "returnCountOnly" in request.url.params:
+            return {"count": 1}
+        offset = int(request.url.params["resultOffset"])
+        seen.append(offset)
+        if len(seen) == 1:
+            return {"features": [], "exceededTransferLimit": True}
+        return {**features(1), "exceededTransferLimit": False}
+
+    portal.route(f"{LAYER}/query", handler)
+    collected = build(portal, tmp_path).rows("0", Query())
+    assert len(collected) == 1
+    assert seen[0] != seen[1], "an empty flagged page must not be requested twice"

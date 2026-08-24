@@ -84,8 +84,10 @@ class Cache:
         frame_path.parent.mkdir(parents=True, exist_ok=True)
         payload = {**(meta or {}), "stored_at": time.time(), "rows": len(frame)}
         # Write beside the target and rename, so an interrupted run cannot leave
-        # a truncated Parquet file behind.
-        tmp_frame = frame_path.with_suffix(".parquet.tmp")
+        # a truncated Parquet file behind. The name carries the process id: two
+        # notebooks fetching the same dataset at once must not share a scratch
+        # file and delete each other's.
+        tmp_frame = frame_path.with_suffix(f".parquet.{os.getpid()}.tmp")
         try:
             frame.to_parquet(tmp_frame, index=False)
         except Exception:
@@ -103,7 +105,10 @@ class Cache:
         if not self.directory.is_dir():
             return 0
         removed = 0
-        for path in self.directory.glob("*.parquet"):
+        for path in self.directory.glob("*.parquet*"):
+            if path.suffix == ".tmp":
+                path.unlink(missing_ok=True)
+                continue
             path.unlink(missing_ok=True)
             path.with_suffix(".json").unlink(missing_ok=True)
             removed += 1

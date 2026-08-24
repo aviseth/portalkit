@@ -49,9 +49,11 @@ the table.
 
 ## The rest of it
 
-**Caching.** Every fetch is stored as Parquet, keyed by portal, dataset and the exact query, so
-re-running a notebook does not re-run the download. `PORTALKIT_CACHE` sets the directory,
-`cache=False` skips it, `portalkit clear-cache` empties it.
+**Caching.** Every tabular fetch is stored as Parquet, keyed by portal, dataset and the exact
+query, so re-running a notebook does not re-run the download. `PORTALKIT_CACHE` sets the
+directory, `cache=False` skips it, `portalkit clear-cache` empties it. `to_geopandas()` does not
+cache: shapely geometry does not survive a Parquet round trip, so it would be a cache that
+silently never hits.
 
 **Filtering happens on the server.** `where`, `select` and `order` are passed through in the
 portal's own query language, which is SoQL on Socrata, SQL-ish on ArcGIS, ODSQL on

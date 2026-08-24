@@ -67,14 +67,15 @@ def dataset(ref: str, **kwargs: Any) -> Dataset:
     from portalkit.catalog import resolve
 
     entry = resolve(ref)
-    portal = open(entry.portal, kind=entry.kind, **kwargs)
+    # An explicit kind wins over the catalog's, which is what someone is asking
+    # for when a portal has been migrated and the entry is out of date.
+    kwargs.setdefault("kind", entry.kind)
+    portal = open(entry.portal, **kwargs)
     return portal.dataset(entry.dataset)
 
 
 def load(ref: str, **kwargs: Any) -> pd.DataFrame:
     """Fetch a catalog dataset straight into a DataFrame."""
-    from portalkit.backends.base import Dataset  # noqa: F401  (typing only)
-
     open_kwargs = {k: kwargs.pop(k) for k in ("token", "cache", "kind") if k in kwargs}
     return dataset(ref, **open_kwargs).to_pandas(**kwargs)
 
