@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Restructured the README: badges, installation, reference tables for configuration and
+  commands, and a factual comparison against the neighbouring tools. No code changes.
+
 ## 0.1.0
 
 First release.

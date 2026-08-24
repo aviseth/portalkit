@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "portalkit"
-version = "0.1.0"
+version = "0.1.1"
 description = "One Python API for Socrata, CKAN, ArcGIS and OpenDataSoft open data portals, into pandas or geopandas."
 readme = "README.md"
 license = "MIT"
