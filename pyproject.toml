@@ -1,0 +1,96 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "portalkit"
+version = "0.1.0"
+description = "One Python API for Socrata, CKAN, ArcGIS and OpenDataSoft open data portals, into pandas or geopandas."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Avi Seth", email = "avi@crispa.ai" }]
+keywords = [
+    "open-data",
+    "socrata",
+    "ckan",
+    "arcgis",
+    "opendatasoft",
+    "gis",
+    "civic-tech",
+    "urban-planning",
+    "pandas",
+    "geopandas",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Sociology",
+    "Typing :: Typed",
+]
+dependencies = [
+    "httpx>=0.27",
+    "pandas>=2.0",
+    "pyarrow>=14",
+    "tomli>=2.0; python_version<'3.11'",
+]
+
+[project.optional-dependencies]
+geo = ["geopandas>=1.0", "shapely>=2.0"]
+
+[project.urls]
+Homepage = "https://github.com/aviseth/portalkit"
+Repository = "https://github.com/aviseth/portalkit"
+Changelog = "https://github.com/aviseth/portalkit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/aviseth/portalkit/issues"
+
+[project.scripts]
+portalkit = "portalkit.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.7",
+    "mypy>=1.11",
+    "geopandas>=1.0",
+    "shapely>=2.0",
+    "pandas-stubs",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/portalkit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PTH", "C4"]
+
+[tool.mypy]
+# Left at the running interpreter: numpy ships stubs that only parse on 3.12+.
+# Runtime support for 3.10 is proven by the test matrix, not by mypy.
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["geopandas.*", "shapely.*", "pyarrow.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Live tests are opt-in: pytest -m live
+addopts = "-q -m 'not live'"
+markers = ["live: talks to a real portal over the network"]
